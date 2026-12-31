@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Access Request</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            color: #222;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        /* ── Cards ─────────────────────────────────────────────────────── */
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 16px rgba(0,0,0,.09);
+            padding: 48px 40px;
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+        }
+        .card-wide { max-width: 620px; text-align: left; padding: 36px 40px; }
+        .hidden { display: none !important; }
+
+        /* ── Typography ─────────────────────────────────────────────────── */
+        h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; }
+        .subtitle { color: #666; font-size: .92rem; line-height: 1.55; margin-bottom: 28px; }
+
+        /* ── Buttons ────────────────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 28px;
+            border: none;
+            border-radius: 7px;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .18s, opacity .18s;
+            text-decoration: none;
+        }
+        .btn-primary  { background: #1858a8; color: #fff; }
+        .btn-primary:hover { background: #134a8a; }
+        .btn-primary:disabled { background: #a0b8d0; cursor: not-allowed; }
+        .btn-ghost {
+            background: transparent;
+            color: #888;
+            font-size: .82rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 5px;
+        }
+        .btn-ghost:hover { background: #f0f2f5; color: #444; }
+        .btn-full { width: 100%; }
+
+        /* ── Spinner ────────────────────────────────────────────────────── */
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #1858a8;
+            border-radius: 50%;
+            animation: spin .75s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Alert boxes ────────────────────────────────────────────────── */
+        .alert {
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: .85rem;
+            line-height: 1.5;
+            margin-top: 16px;
+            text-align: left;
+        }
+        .alert-error { background: #fef0f0; color: #a22; border: 1px solid #f5c6c6; }
+        .alert-ok    { background: #edf7ed; color: #1e6b1e; border: 1px solid #b8e0b8; }
+        .alert-info  { background: #e8f0fb; color: #1a4a8a; border: 1px solid #b8d0f0; }
+        .alert-warn  { background: #fff8e6; color: #7a4a00; border: 1px solid #f5dfa0; }
+
+        /* ── User bar ───────────────────────────────────────────────────── */
+        .user-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #f8f9fb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: .84rem;
+            color: #555;
+        }
+        .user-bar strong { color: #222; }
+
+        /* ── Form groups ────────────────────────────────────────────────── */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        .form-group .hint {
+            font-size: .78rem;
+            color: #999;
+            margin-top: 5px;
+        }
+        .form-group .hint.hint-selected {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border: 2px solid #1858a8;
+            background: #e8f0fb;
+            color: #1a4a8a;
+            border-radius: 7px;
+            font-size: .92rem;
+            font-weight: 600;
+        }
+
+        /* ── Project search ─────────────────────────────────────────────── */
+        .project-search-wrap { position: relative; }
+        .project-search-wrap input[type=text] {
+            width: 100%;
+            padding: 9px 12px 9px 34px;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 7px 7px 0 0;
+            font-size: .9rem;
+            font-family: inherit;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") no-repeat 10px center;
+            outline: none;
+        }
+        .project-search-wrap input[type=text]:focus {
+            border-color: #1858a8;
+            box-shadow: 0 0 0 3px rgba(24,88,168,.12);
+        }
+        #project-select {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 0 0 7px 7px;
+            font-size: .9rem;
+            font-family: inherit;
+            padding: 4px 0;
+            background: #fff;
+            outline: none;
+            display: block;
+        }
+        #project-select:focus { border-color: #1858a8; }
+        #project-select option { padding: 6px 12px; }
+        #project-select option.hidden-option { display: none; }
+
+        /* ── Email input ────────────────────────────────────────────────── */
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: .9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 90px;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #1858a8;
+            box-shadow: 0 0 0 3px rgba(24,88,168,.12);
+        }
+
+        /* ── Email validation list ──────────────────────────────────────── */
+        #email-validation { margin-top: 10px; }
+        .email-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 5px 0;
+            font-size: .84rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .email-row:last-child { border-bottom: none; }
+        .email-addr { color: #333; font-family: monospace; font-size: .82rem; flex-shrink: 0; }
+        .company-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-ok  { background: #edf7ed; color: #1e6b1e; }
+        .badge-err { background: #fef0f0; color: #a22; }
+        .badge-warn { background: #fff8e6; color: #7a4a00; }
+
+        /* ── Products ───────────────────────────────────────────────────── */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .checkbox-grid label {
+            font-weight: 400;
+            font-size: .87rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #eee;
+            transition: background .12s, border-color .12s;
+        }
+        .checkbox-grid label:hover { background: #f5f8ff; border-color: #c0d0e8; }
+        .checkbox-grid input[type=checkbox] {
+            width: 15px; height: 15px; accent-color: #1858a8; flex-shrink: 0;
+        }
+
+        /* ── Section divider ────────────────────────────────────────────── */
+        .section-label {
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        /* ── Result ─────────────────────────────────────────────────────── */
+        #form-result { margin-top: 16px; white-space: pre-line; }
+
+        /* ── Reason select ─────────────────────────────────────────────── */
+        select.reason-select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: .9rem;
+            font-family: inherit;
+            outline: none;
+            background: #fff;
+            cursor: pointer;
+        }
+        select.reason-select:focus {
+            border-color: #1858a8;
+            box-shadow: 0 0 0 3px rgba(24,88,168,.12);
+        }
+
+        /* ── Conditional reason extras ──────────────────────────────────── */
+        .reason-extra {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: .85rem;
+            line-height: 1.55;
+        }
+        .family-not-found-wrap {
+            margin-top: 12px;
+        }
+        .family-not-found-wrap label {
+            font-weight: 400 !important;
+            font-size: .87rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .family-not-found-wrap input[type=checkbox] {
+            width: 15px; height: 15px; accent-color: #1858a8; flex-shrink: 0;
+        }
+        #family-search-input {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: .9rem;
+            font-family: inherit;
+            outline: none;
+        }
+        #family-search-input:focus {
+            border-color: #1858a8;
+            box-shadow: 0 0 0 3px rgba(24,88,168,.12);
+        }
+        #other-reason-input {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: .9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 72px;
+            outline: none;
+        }
+        #other-reason-input:focus {
+            border-color: #1858a8;
+            box-shadow: 0 0 0 3px rgba(24,88,168,.12);
+        }
+
+        /* ── Form actions ───────────────────────────────────────────────── */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 24px;
+            gap: 12px;
+        }
+
+        /* ── Logo ───────────────────────────────────────────────────────── */
+        .logo { width: 120px; height: auto; margin-bottom: 16px; }
+
+        /* ── Error icon ─────────────────────────────────────────────────── */
+        .icon-lg { font-size: 2.5rem; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <!-- ── Login ──────────────────────────────────────────────────────────── -->
+    <div id="login-view" class="card">
+        <img src="ggsa_logo.jpg" alt="Group GSA logo" class="logo">
+        <h1>Project Access Request</h1>
+        <p class="subtitle">Sign in with your Autodesk account to request access to a project.</p>
+        <button class="btn btn-primary" onclick="startLogin()">Sign in with Autodesk</button>
+        <p class="alert alert-warn" style="margin-top:14px;text-align:left;">
+            This page is reserved exclusively for Group GSA members to request access within the organization and for consultants already set up in Group GSA projects. If you are a consultant or partner company, please contact a Group GSA member in the project so they can submit this form for you.
+        </p>
+    </div>
+
+    <!-- ── Loading ────────────────────────────────────────────────────────── -->
+    <div id="loading-view" class="card hidden">
+        <div class="spinner"></div>
+        <h1>Signing you in…</h1>
+        <p class="subtitle">Exchanging authorization code for access token.</p>
+    </div>
+
+    <!-- ── Main form ──────────────────────────────────────────────────────── -->
+    <div id="form-view" class="card card-wide hidden">
+
+        <div class="user-bar">
+            <span>Signed in as <strong id="user-name">…</strong></span>
+            <button class="btn btn-ghost" onclick="logout()">Sign out</button>
+        </div>
+
+        <h1 style="margin-bottom:24px">Add Users to Project</h1>
+
+        <div id="data-status" class="alert alert-info hidden" style="margin-bottom:20px"></div>
+
+        <!-- Project -->
+        <div class="form-group">
+            <label>Project <span style="color:#d9534f">*</span></label>
+            <div class="project-search-wrap">
+                <input type="text" id="project-filter" placeholder="Type to search projects…"
+                       oninput="filterProjects()" autocomplete="off">
+                <select id="project-select" size="7" onchange="onProjectChange()">
+                    <option value="" disabled>Loading projects…</option>
+                </select>
+            </div>
+            <div class="hint" id="project-hint"></div>
+        </div>
+
+        <!-- Project Admin -->
+        <div class="form-group">
+            <label>Project Member Email <span style="font-weight:400;color:#999">(approver)</span> <span style="color:#d9534f">*</span></label>
+            <input type="email" id="admin-email" placeholder="member@groupgsa.com"
+                   style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:7px;font-size:.9rem;font-family:inherit;outline:none;"
+                   oninput="validateAdminEmail()">
+            <div class="hint">A current project member who will receive an approval email before the user is added. Enter one @groupgsa.com email only.
+                Any GSA member already in the project can approve your request.</div>
+            <div id="admin-email-error" class="alert alert-error" style="display:none;margin-top:8px"></div>
+        </div>
+
+        <!-- Emails -->
+        <div class="form-group">
+            <label>Email addresses to add <span style="color:#d9534f">*</span></label>
+            <textarea id="emails-input" placeholder="user1@company.com&#10;user2@company.com"
+                      oninput="scheduleValidation()"></textarea>
+            <div class="hint">One email per line — must belong to a known company in our ACC account.</div>
+            <div id="email-validation"></div>
+        </div>
+
+        <!-- Products -->
+        <div class="form-group" id="products-group">
+            <label>Products to enable <span id="products-note" style="font-weight:400;color:#999"></span></label>
+            <div class="checkbox-grid">
+                <label><input type="checkbox" name="product" value="docs" checked disabled> Docs</label>
+                <label><input type="checkbox" name="product" value="designCollaboration" checked> Design Collaboration</label>
+                <label><input type="checkbox" name="product" value="modelCoordination" checked> Model Coordination</label>
+                <label><input type="checkbox" name="product" value="forma" checked> Design (Site Design)</label>
+            </div>
+            <div class="hint">Docs is always enabled — it is a basic requirement. Design is skipped automatically on projects where it has not been activated.</div>
+        </div>
+
+        <!-- Reason -->
+        <div class="form-group">
+            <label>Reason for access <span style="color:#d9534f">*</span></label>
+            <select class="reason-select" id="reason-select" onchange="onReasonChange()">
+                <option value="" disabled selected>— select a reason —</option>
+                <option value="work">I have to work on the project</option>
+                <option value="families">I want to take families used in this project</option>
+                <option value="standards">I want to transfer view templates or transfer project standards from this project</option>
+                <option value="consultants">I am adding consultants or team members to the project</option>
+                <option value="other">Other</option>
+            </select>
+
+            <!-- Note for families reason -->
+            <div id="families-note" class="reason-extra alert alert-info hidden">
+                <strong>Note:</strong> Group GSA has created a collection of libraries in Content Catalog —
+                please visit <a href="https://contentcatalog.autodesk.com/" target="_blank" rel="noopener">contentcatalog.autodesk.com</a> first to see if the family you need is already available there.
+                <div class="family-not-found-wrap">
+                    <label>
+                        <input type="checkbox" id="family-not-found-cb" onchange="onFamilyNotFoundChange()">
+                        The family I am looking for is not found in Content Catalog
+                    </label>
+                    <textarea id="family-search-input" class="hidden"
+                              placeholder="Describe the family you are looking for…" rows="3"></textarea>
+                </div>
+            </div>
+
+            <!-- Description for access (families OR other) -->
+            <div id="description-wrap" class="hidden" style="margin-top:10px">
+                <label style="font-size:.85rem;font-weight:600;color:#333;display:block;margin-bottom:6px">
+                    Description for access <span style="color:#d9534f">*</span>
+                    <span id="description-hint-text" style="font-weight:400;color:#999"></span>
+                </label>
+                <textarea id="description-for-access"
+                          placeholder="Describe why you need access to this project…" rows="3"
+                          style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:7px;font-size:.9rem;font-family:inherit;resize:vertical;outline:none;"
+                          onfocus="this.style.borderColor='#1858a8';this.style.boxShadow='0 0 0 3px rgba(24,88,168,.12)'"
+                          onblur="this.style.borderColor='#ddd';this.style.boxShadow='none'"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button id="submit-btn" class="btn btn-primary" onclick="submitRequest()">
+                Submit Request
+            </button>
+        </div>
+
+        <div id="form-result"></div>
+    </div>
+
+    <!-- ── Error ──────────────────────────────────────────────────────────── -->
+    <div id="error-view" class="card hidden">
+        <div class="icon-lg">⚠️</div>
+        <h1>Something went wrong</h1>
+        <div id="error-msg" class="alert alert-error" style="margin-top:12px"></div>
+        <br>
+        <button class="btn btn-primary" onclick="signOutAutodesk()">Sign out &amp; try a different account</button>
+        <br><br>
+        <button class="btn btn-ghost" onclick="startLogin()">Try again with same account</button>
+    </div>
+
+    <script>
+    // ── CONFIG ──────────────────────────────────────────────────────────────────
+    // Power Automate approval flow — receives the request, sends approval email
+    // to the project admin + dt@groupgsa.com, then triggers GitHub Actions on approval.
+    const POWER_AUTOMATE_APPROVAL_URL = "https://default8a29c1ebd630448191a9be68b8db80.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/1ca3aba1ebe64c738eea9bc030d8bdca/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ZiUTHq-JNbCGoGQCu_UPpFaiKiSmNe9ttadl-KMpaO0";
+
+    // Power Automate read flow — re-validates the Autodesk token server-side and
+    // returns projects + companies only to a Group GSA account. It is the page's
+    // only source of project and company data — nothing is read from static files,
+    // which GitHub Pages would serve to anyone who knew the URL.
+    const POWER_AUTOMATE_DATA_URL = "https://default8a29c1ebd630448191a9be68b8db80.7e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/986892ddfccb475988331e3e3920069e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=OiFyME1epNeT7LIyB4TLO3baFbplQMQDCDb6KnFiO7s";
+
+    // ── Autodesk PKCE config ────────────────────────────────────────────────────
+    const CLIENT_ID   = "fhDAqvvD9BFRIHpMFocyAAgYxUbXG6gxZSbl66ZC7ZI66LHE";
+    const SCOPE       = "data:read account:read";
+    const AUTH_URL    = "https://developer.api.autodesk.com/authentication/v2/authorize";
+    const TOKEN_URL   = "https://developer.api.autodesk.com/authentication/v2/token";
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+    // Domains that count as a Group GSA sign-in. Mirrors GSA_DOMAINS in
+    // update-groupGSADesignerRoles.py and the read flow's condition in Power
+    // Automate — the flow is what actually enforces this, so keep all three in
+    // step or a user passes one check and fails another.
+    const GSA_DOMAINS = ["@groupgsa.com", "@groupgsaaus.onmicrosoft.com"];
+
+    // ── Runtime state ───────────────────────────────────────────────────────────
+    let projectsData  = [];   // [{id, name, platform, gsa_users}] — read flow only
+    let companiesData = [];   // [{company, domains}] — read flow only
+    let validationTimer = null;
+
+    // The read flow supplies everything the form depends on; dataReady flips only
+    // when it has landed.
+    let dataPromise       = null;
+    let dataReady         = false;
+    let dataError         = null;
+    let emailsHaveUnknown = false;
+
+    // ── Views ───────────────────────────────────────────────────────────────────
+    function showView(id) {
+        document.querySelectorAll(".card").forEach(el => el.classList.add("hidden"));
+        document.getElementById(id).classList.remove("hidden");
+    }
+
+    // ── Project list cache ──────────────────────────────────────────────────────
+    // The last project list each person saw is kept in localStorage so the picker
+    // can fill straight after sign-in, while the read flow is still running. Only
+    // id/name/platform are kept — never members or the company directory — and the
+    // entry is keyed by email, so a shared browser never shows one person's list
+    // to another. It is display-only: dataReady still waits for the flow.
+    const PROJECT_CACHE_PREFIX = "acc_access_projects_v1:";
+    let cacheOwner = "";      // signed-in email, set once the domain check passes
+
+    function readProjectCache(email) {
+        try {
+            const raw = localStorage.getItem(PROJECT_CACHE_PREFIX + email.toLowerCase());
+            const list = raw ? JSON.parse(raw).projects : null;
+            return Array.isArray(list) ? list.filter(p => p && p.id) : [];
+        } catch (_) { return []; }
+    }
+
+    // No-op until both the owner and the real list are known, so it is safe to
+    // call from whichever of userinfo and the read flow lands last.
+    function saveProjectCache() {
+        if (!cacheOwner || !dataReady) return;
+        try {
+            localStorage.setItem(PROJECT_CACHE_PREFIX + cacheOwner, JSON.stringify({
+                saved_at: Date.now(),
+                projects: projectsData.map(p => ({ id: p.id, name: p.name, platform: p.platform })),
+            }));
+        } catch (_) { /* storage blocked or full — the cache is optional */ }
+    }
+
+    function showCachedProjects() {
+        if (!cacheOwner || dataReady || dataError) return;
+        const cached = readProjectCache(cacheOwner);
+        if (!cached.length) return;
+        renderProjectOptions(cached);
+        filterProjects();
+        setDataStatus("info",
+            "⏳ Showing your project list from your last visit while it refreshes,"
+            + " along with project members and the company directory…\n"
+            + "You can start filling in the form — it unlocks as soon as this finishes.");
+    }
+
+    function formVisible() {
+        return !document.getElementById("form-view").classList.contains("hidden");
+    }
+
+    // Banner for the background load. Kept separate from setResult() so a load
+    // error and a submit error never overwrite each other.
+    function setDataStatus(type, msg) {
+        const el = document.getElementById("data-status");
+        if (!type) { el.className = "alert alert-info hidden"; el.textContent = ""; return; }
+        const cls = type === "err"  ? "alert-error"
+                  : type === "warn" ? "alert-warn"
+                  : type === "ok"   ? "alert-ok" : "alert-info";
+        el.className = "alert " + cls;
+        el.style.whiteSpace = "pre-line";
+        el.textContent = msg;
+    }
+
+    // Single owner of the submit button's enabled state — loading, load failure and
+    // unresolved emails all block it, so they must not fight over the flag.
+    function refreshSubmitState() {
+        const btn = document.getElementById("submit-btn");
+        if (dataError) {
+            btn.disabled = true;
+            btn.title = "Project data failed to load — reload the page and try again.";
+        } else if (!dataReady) {
+            btn.disabled = true;
+            btn.title = "Loading project members and the company directory…";
+        } else if (emailsHaveUnknown) {
+            btn.disabled = true;
+            btn.title = "Resolve all unknown emails before submitting.";
+        } else {
+            btn.disabled = false;
+            btn.title = "";
+        }
+    }
+
+    // ── PKCE helpers ────────────────────────────────────────────────────────────
+    function b64url(bytes) {
+        let s = "";
+        for (const b of bytes) s += String.fromCharCode(b);
+        return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function generateVerifier() {
+        const a = new Uint8Array(64);
+        crypto.getRandomValues(a);
+        return b64url(a);
+    }
+
+    async function generateChallenge(verifier) {
+        const data = new TextEncoder().encode(verifier);
+        const digest = await crypto.subtle.digest("SHA-256", data);
+        return b64url(new Uint8Array(digest));
+    }
+
+    // ── Login ───────────────────────────────────────────────────────────────────
+    async function startLogin() {
+        const verifier   = generateVerifier();
+        const challenge  = await generateChallenge(verifier);
+        sessionStorage.setItem("pkce_cv", verifier);
+
+        const p = new URLSearchParams({
+            response_type: "code", client_id: CLIENT_ID,
+            redirect_uri: REDIRECT_URI, scope: SCOPE,
+            code_challenge: challenge, code_challenge_method: "S256",
+        });
+        window.location.href = `${AUTH_URL}?${p}`;
+    }
+
+    async function exchangeCode(code) {
+        showView("loading-view");
+        const verifier = sessionStorage.getItem("pkce_cv");
+        if (!verifier) { showError("Missing PKCE verifier — please try signing in again."); return; }
+
+        const body = new URLSearchParams({
+            grant_type: "authorization_code", code,
+            client_id: CLIENT_ID, redirect_uri: REDIRECT_URI,
+            code_verifier: verifier,
+        });
+
+        try {
+            const res = await fetch(TOKEN_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body,
+            });
+            if (!res.ok) throw new Error(`Token request failed (${res.status}): ${await res.text()}`);
+
+            const { access_token } = await res.json();
+            sessionStorage.removeItem("pkce_cv");
+            window.history.replaceState({}, "", REDIRECT_URI);
+            sessionStorage.setItem("access_token", access_token);
+
+            await initForm(access_token);
+        } catch (err) {
+            showError(err.message);
+        }
+    }
+
+    function showError(msg) {
+        showView("error-view");
+        document.getElementById("error-msg").textContent = msg;
+    }
+
+    function logout() {
+        sessionStorage.clear();
+        showView("login-view");
+    }
+
+    function signOutAutodesk() {
+        sessionStorage.clear();
+        const returnTo = encodeURIComponent(window.location.origin + window.location.pathname);
+        window.location.href = `https://accounts.autodesk.com/Authentication/LogOut?redirect_uri=${returnTo}`;
+    }
+
+    // ── Form init ───────────────────────────────────────────────────────────────
+    async function initForm(token) {
+        showView("form-view");
+        setDataStatus("info",
+            "⏳ Loading projects, their members and the company directory…\n"
+            + "The form unlocks as soon as this finishes.");
+        refreshSubmitState();
+
+        // userinfo and the read flow are independent — start both at once and let
+        // each one update the page as it lands. Only userinfo is awaited here,
+        // because it is what gates access to the form.
+        const userinfoPromise = fetch("https://api.userprofile.autodesk.com/userinfo", {
+            headers: { "Authorization": `Bearer ${token}` },
+        }).catch(() => null);
+
+        dataPromise = loadData(token);
+
+        const userinfoRes = await userinfoPromise;
+
+        // Process userinfo result (domain check)
+        try {
+            if (userinfoRes && userinfoRes.ok) {
+                const u = await userinfoRes.json();
+                const userEmail = u.emailId || u.email || "";
+
+                const emailLower = userEmail.toLowerCase();
+                if (!GSA_DOMAINS.some(d => emailLower.endsWith(d))) {
+                    showError(
+                        `Access restricted to only Group GSA users\n` +
+                        `You are signed in as: ${userEmail || "(unknown)"}\n\n` +
+                        `Please sign in with your Group GSA Autodesk account.`
+                    );
+                    return;
+                }
+
+                document.getElementById("user-name").textContent =
+                    u.name || userEmail || "Autodesk User";
+                sessionStorage.setItem("requester_email", userEmail);
+
+                // Only now is it known whose list to show (and that they may see it).
+                cacheOwner = emailLower;
+                showCachedProjects();   // flow still running → fill the picker early
+                saveProjectCache();     // flow already landed → remember its list
+            }
+        } catch (_) { /* non-fatal */ }
+
+        if (!POWER_AUTOMATE_APPROVAL_URL) {
+            setResult("warn", "POWER_AUTOMATE_APPROVAL_URL is not set in the page config. Submissions will fail until it is filled in.");
+        }
+    }
+
+    // ── Load projects + companies from the read flow ────────────────────────────
+    async function loadData(token) {
+        try {
+            const res = await fetch(POWER_AUTOMATE_DATA_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ access_token: token }),
+            });
+            if (res.status === 403) {
+                throw new Error("This Autodesk account is not authorised to load project data.");
+            }
+            if (!res.ok) throw new Error(`Data flow returned HTTP ${res.status}`);
+
+            const data = await res.json();
+            applyRealData(data.projects || [], data.companies || []);
+        } catch (err) {
+            // Deliberately no fallback to a static file: the flow is the only
+            // source, so the form stays locked rather than skipping its checks.
+            dataError     = err;
+            projectsData  = [];
+            companiesData = [];
+            document.getElementById("project-select").innerHTML =
+                '<option value="" disabled>Projects could not be loaded</option>';
+            if (formVisible()) {
+                setDataStatus("err",
+                    "Could not load projects, their members and the company directory:\n"
+                    + err.message
+                    + "\n\nReload the page to try again — if this persists, contact"
+                    + " DT@groupgsa.com.");
+            }
+            refreshSubmitState();
+            validateAdminEmail();
+            validateEmails();
+        }
+    }
+
+    // Fill the picker from the flow's list, keeping any selection, search text and
+    // scroll position if the list was already rendered.
+    function applyRealData(projects, companies) {
+        const sel        = document.getElementById("project-select");
+        const filterEl   = document.getElementById("project-filter");
+        const prevId     = sel.value;
+        const prevFilter = filterEl.value;
+
+        projectsData  = projects;
+        companiesData = companies;
+        dataReady     = true;
+        dataError     = null;
+        saveProjectCache();
+
+        // Compare as sets, not sequences: onProjectChange() pins the selected option
+        // to the top, so the rendered order drifts from the source order. filter(Boolean)
+        // drops the placeholder, which carries an empty value attribute of its own.
+        const rendered = [...sel.querySelectorAll("option[value]")]
+            .map(o => o.value).filter(Boolean);
+        const sameSet  = rendered.length === projects.length
+            && projects.every(p => rendered.includes(p.id));
+
+        if (sameSet) {
+            // Patch the options in place — re-rendering would throw away the scroll
+            // position and the pinned selection for no visible gain.
+            const byId = new Map(projects.map(p => [p.id, p]));
+            sel.querySelectorAll("option[value]").forEach(o => {
+                const p = byId.get(o.value);
+                if (!p) return;
+                o.dataset.platform = p.platform || "";
+                if (p.name && o.text !== p.name) o.text = p.name;
+            });
+        } else {
+            renderProjectOptions(projects);
+            if (prevId && projects.some(p => p.id === prevId)) {
+                sel.value = prevId;
+                onProjectChange();          // re-pins the option and refreshes the hint
+            } else if (prevId) {
+                const hint = document.getElementById("project-hint");
+                hint.textContent = "The project you picked is not in your project list — please select again.";
+                hint.classList.remove("hint-selected");
+            }
+            filterEl.value = prevFilter;    // onProjectChange() clears it, so restore after
+            filterProjects();
+        }
+
+        // Everything that was waiting on the flow can now resolve for real.
+        applyProductsForPlatform();
+        setDataStatus(null);
+        validateAdminEmail();
+        validateEmails();
+        refreshSubmitState();
+    }
+
+    function renderProjectOptions(list) {
+        const sel = document.getElementById("project-select");
+        sel.innerHTML = '<option value="" disabled selected>— select a project —</option>'
+            + list.map(p => {
+                const label = String(p.name || p.id).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+                return `<option value="${p.id}" data-platform="${p.platform || ""}">${label}</option>`;
+            }).join("");
+    }
+
+    function filterProjects() {
+        const q = document.getElementById("project-filter").value.toLowerCase();
+        const opts = document.getElementById("project-select").querySelectorAll("option[value]");
+        opts.forEach(o => {
+            o.classList.toggle("hidden-option", !o.text.toLowerCase().includes(q));
+        });
+    }
+
+    function onProjectChange() {
+        const sel = document.getElementById("project-select");
+        const opt = sel.options[sel.selectedIndex];
+
+        if (opt && opt.value) {
+            // Pin selected project to the top so it's always visible
+            sel.insertBefore(opt, sel.options[0]);
+            sel.selectedIndex = 0;
+            // Clear search so all options show with the selected one on top
+            document.getElementById("project-filter").value = "";
+            sel.querySelectorAll("option").forEach(o => o.classList.remove("hidden-option"));
+            // Show selected project name in hint
+            const hintEl = document.getElementById("project-hint");
+            hintEl.textContent = "✓ Selected: " + opt.text;
+            hintEl.classList.add("hint-selected");
+        }
+
+        // Re-validate admin email against the newly selected project's gsa_users
+        if (document.getElementById("admin-email").value.trim()) {
+            validateAdminEmail();
+        }
+
+        applyProductsForPlatform();
+    }
+
+    // Split out of onProjectChange() so it can also run when the read flow lands.
+    function applyProductsForPlatform() {
+        const sel   = document.getElementById("project-select");
+        const opt   = sel.options[sel.selectedIndex];
+        const note  = document.getElementById("products-note");
+        const boxes = document.querySelectorAll('[name=product]');
+        const selected = opt && opt.value ? opt : null;
+        const platform = selected ? (selected.dataset.platform || "") : "";
+
+        if (platform === "bim360") {
+            note.textContent = "(not applicable for BIM 360 projects)";
+            boxes.forEach(cb => { cb.disabled = true; });
+            return;
+        }
+        note.textContent = "";
+        // Docs stays disabled (and checked) — it is always required
+        boxes.forEach(cb => { cb.disabled = (cb.value === "docs"); });
+    }
+
+    // ── Reason dropdown ─────────────────────────────────────────────────────────
+    function onReasonChange() {
+        const val = document.getElementById("reason-select").value;
+        const familiesNote   = document.getElementById("families-note");
+        const descWrap       = document.getElementById("description-wrap");
+        const descHint       = document.getElementById("description-hint-text");
+        const descArea       = document.getElementById("description-for-access");
+        const familySearch   = document.getElementById("family-search-input");
+        const familyCb       = document.getElementById("family-not-found-cb");
+
+        // Reset all conditional sections
+        familiesNote.classList.add("hidden");
+        descWrap.classList.add("hidden");
+        familySearch.classList.add("hidden");
+        familyCb.checked = false;
+        descArea.value = "";
+        descArea.placeholder = "Describe why you need access to this project…";
+        descHint.textContent = "";
+
+        if (val === "families") {
+            familiesNote.classList.remove("hidden");
+            descWrap.classList.remove("hidden");
+            descHint.textContent = "(required if you haven't checked the box above)";
+            descArea.placeholder = "Describe why you need access to this project's families…";
+        } else if (val === "work" || val === "standards") {
+            descWrap.classList.remove("hidden");
+            descHint.textContent = "";
+            descArea.placeholder = val === "work"
+                ? "Describe your role and tasks on this project…"
+                : "Describe what you need to transfer and why…";
+        } else if (val === "other") {
+            descWrap.classList.remove("hidden");
+            descHint.textContent = "";
+            descArea.placeholder = "Please describe your reason for access…";
+        }
+    }
+
+    function onFamilyNotFoundChange() {
+        const cb    = document.getElementById("family-not-found-cb");
+        const input = document.getElementById("family-search-input");
+        const descHint = document.getElementById("description-hint-text");
+        input.classList.toggle("hidden", !cb.checked);
+        descHint.textContent = cb.checked
+            ? "(optional if you described the family above)"
+            : "(required if you haven't checked the box above)";
+        if (cb.checked) input.focus();
+    }
+
+    // Returns { reason, family_not_in_catalog, family_description, description_for_access } or null if no reason
+    function getReasonData() {
+        const val = document.getElementById("reason-select").value;
+        if (!val) return null;
+
+        const REASON_LABELS = {
+            work:      "I have to work on the project",
+            families:  "I want to take families used in this project",
+            standards:   "I want to transfer view templates or transfer project standards from this project",
+            consultants: "I am adding consultants or team members to the project",
+            other:       "Other",
+        };
+
+        const data = { reason: REASON_LABELS[val] };
+
+        if (val === "families") {
+            const cb = document.getElementById("family-not-found-cb");
+            data.family_not_in_catalog = cb.checked;
+            data.family_description = cb.checked
+                ? document.getElementById("family-search-input").value.trim()
+                : "";
+        }
+
+        data.description_for_access = document.getElementById("description-for-access").value.trim();
+
+        // The description field stays hidden for this reason — use a default
+        // so validation and the approval email payload are still satisfied.
+        if (val === "consultants" && !data.description_for_access) {
+            data.description_for_access = "Adding consultants or team members to the project.";
+        }
+
+        return data;
+    }
+
+    // ── Email validation ────────────────────────────────────────────────────────
+    function scheduleValidation() {
+        clearTimeout(validationTimer);
+        validationTimer = setTimeout(validateEmails, 400);
+    }
+
+    function lookupDomain(email) {
+        const m = email.match(/@(.+)$/);
+        if (!m) return null;
+        const domain = "@" + m[1].toLowerCase();
+        return companiesData.find(c => c.domains.some(d => d.toLowerCase() === domain)) || null;
+    }
+
+    function parseEmails() {
+        const raw = document.getElementById("emails-input").value;
+        return raw.split(/[\n,;]+/).map(e => e.trim()).filter(Boolean);
+    }
+
+    function validateEmails() {
+        const emails = parseEmails();
+        const container = document.getElementById("email-validation");
+        container.innerHTML = "";
+        if (!emails.length) {
+            emailsHaveUnknown = false;
+            refreshSubmitState();
+            return;
+        }
+
+        let anyUnknown = false;
+        const rows = emails.map(email => {
+            const match = lookupDomain(email);
+            const addr = document.createElement("span");
+            addr.className = "email-addr";
+            addr.textContent = email;
+
+            const badge = document.createElement("span");
+            badge.className = "company-badge";
+
+            if (!email.includes("@")) {
+                badge.className += " badge-warn";
+                badge.textContent = "Invalid format";
+                anyUnknown = true;
+            } else if (!dataReady) {
+                // The company directory only arrives with the read flow, so say the
+                // check is pending instead of flagging every address as unknown.
+                badge.className += dataError ? " badge-err" : " badge-warn";
+                badge.textContent = dataError
+                    ? "Cannot verify — company directory failed to load"
+                    : "Checking company…";
+            } else if (match) {
+                badge.className += " badge-ok";
+                badge.textContent = "✓ " + match.company;
+            } else {
+                badge.className += " badge-err";
+                badge.textContent = "Unknown Company — please contact DT@groupgsa.com to add this user and company to our directory.";
+                anyUnknown = true;
+            }
+
+            const row = document.createElement("div");
+            row.className = "email-row";
+            row.appendChild(addr);
+            row.appendChild(badge);
+            return row;
+        });
+
+        rows.forEach(r => container.appendChild(r));
+
+        // Block submit if any unknown emails
+        emailsHaveUnknown = anyUnknown;
+        refreshSubmitState();
+    }
+
+    // ── Admin email validation ──────────────────────────────────────────────────
+    const BLOCKED_APPROVER_EMAILS = ["dt@groupgsa.com", "stnguyen@groupgsa.com", "jwong@groupgsa.com"];
+    const ADMIN_EMAIL_FORBIDDEN_PATTERN = /[\s,;]/;
+    const ADMIN_EMAIL_PATTERN = /^[a-z0-9._%+-]+@groupgsa\.com$/i;
+
+    function getAdminEmailError(val) {
+        if (!val) return "";
+        if (ADMIN_EMAIL_FORBIDDEN_PATTERN.test(val)) {
+            return "Enter exactly one project member email. Do not use commas, semicolons, or spaces.";
+        }
+        if (!ADMIN_EMAIL_PATTERN.test(val)) {
+            return "Enter a valid single @groupgsa.com email address.";
+        }
+        if (BLOCKED_APPROVER_EMAILS.includes(val)) {
+            return "Do not use DT email or DT members email (they are already included). Enter the email of any GSA member already in the project.";
+        }
+        return "";
+    }
+
+    function validateAdminEmail() {
+        const input = document.getElementById("admin-email");
+        const errEl = document.getElementById("admin-email-error");
+        const val = input.value.trim().toLowerCase();
+        const error = getAdminEmailError(val);
+        if (error) {
+            errEl.className = "alert alert-error";
+            errEl.textContent = error;
+            errEl.style.display = "block";
+            input.style.borderColor = "#d9534f";
+            return;
+        }
+
+        // Validate against the selected project's gsa_users list
+        if (val) {
+            const projectId = document.getElementById("project-select").value;
+            if (projectId && !dataReady) {
+                // gsa_users comes with the read flow — report the check as pending
+                // rather than silently passing.
+                errEl.className = "alert " + (dataError ? "alert-error" : "alert-info");
+                errEl.textContent = dataError
+                    ? "Project members could not be loaded, so this email cannot be verified."
+                    : "Checking this email against the project's GSA members…";
+                errEl.style.display = "block";
+                input.style.borderColor = dataError ? "#d9534f" : "#ddd";
+                return;
+            }
+            if (projectId) {
+                const project = projectsData.find(p => p.id === projectId);
+                if (project && project.gsa_users && project.gsa_users.length > 0) {
+                    if (!project.gsa_users.map(e => e.toLowerCase()).includes(val)) {
+                        errEl.className = "alert alert-error";
+                        errEl.textContent =
+                            "This email is not a GSA member of the selected project. " +
+                            "Enter the email of a current project member. Valid members: " + project.gsa_users.join(", ");
+                        errEl.style.display = "block";
+                        input.style.borderColor = "#d9534f";
+                        return;
+                    }
+                }
+            }
+        }
+
+        errEl.style.display = "none";
+        input.style.borderColor = val ? "#5cb85c" : "#ddd";
+    }
+
+    // ── Submit → Power Automate approval flow ───────────────────────────────────
+    async function submitRequest() {
+        const resultEl = document.getElementById("form-result");
+        resultEl.innerHTML = "";
+
+        if (!POWER_AUTOMATE_APPROVAL_URL) {
+            setResult("err", "POWER_AUTOMATE_APPROVAL_URL is not configured. Contact DT@groupgsa.com.");
+            return;
+        }
+
+        // Never submit before the flow has landed, or the member and company
+        // checks below would pass by having nothing to check against.
+        if (!dataReady) {
+            setResult("warn", "Still loading project members and the company directory…");
+            if (dataPromise) await dataPromise;
+        }
+        if (!dataReady) {
+            setResult("err",
+                "Project member and company data could not be loaded"
+                + (dataError ? ":\n" + dataError.message : ".")
+                + "\n\nReload the page and try again. If this persists, contact DT@groupgsa.com.");
+            return;
+        }
+
+        const sel = document.getElementById("project-select");
+        const projectId   = sel.value;
+        const projectName = sel.options[sel.selectedIndex]?.text || "";
+
+        if (!projectId) {
+            setResult("err", "Please select a project."); return;
+        }
+
+        const adminEmail = document.getElementById("admin-email").value.trim().toLowerCase();
+        if (!adminEmail) {
+            setResult("err", "Please enter a project member email."); return;
+        }
+        const adminEmailError = getAdminEmailError(adminEmail);
+        if (adminEmailError) {
+            setResult("err", adminEmailError); return;
+        }
+
+        // Validate approver is a GSA member of the selected project
+        const selectedProject = projectsData.find(p => p.id === projectId);
+        if (selectedProject && selectedProject.gsa_users && selectedProject.gsa_users.length > 0) {
+            if (!selectedProject.gsa_users.map(e => e.toLowerCase()).includes(adminEmail)) {
+                setResult("err",
+                    "The entered email is not a GSA member of the selected project.\n" +
+                    "Enter the email of a current project member. Valid members: " + selectedProject.gsa_users.join(", ")
+                ); return;
+            }
+        }
+
+        const emails = parseEmails();
+        if (!emails.length) {
+            setResult("err", "Enter at least one email address."); return;
+        }
+
+        // Double-check no unknown emails slipped through
+        const badEmails = emails.filter(e => !e.includes("@") || !lookupDomain(e));
+        if (badEmails.length) {
+            setResult("err",
+                "The following emails were not found in our company directory and cannot be added:\n"
+                + badEmails.map(e => "  • " + e).join("\n")
+                + "\n\nPlease contact DT@groupgsa.com to have them added manually.");
+            return;
+        }
+
+        // Docs is always included — its checkbox is locked on as a basic requirement
+        const checked  = [...document.querySelectorAll('[name=product]:checked:not(:disabled)')];
+        const products = ["docs", ...checked.map(cb => cb.value).filter(v => v !== "docs")].join(",");
+
+        // Reason validation
+        const reasonData = getReasonData();
+        if (!reasonData) {
+            setResult("err", "Please select a reason for access."); return;
+        }
+
+        const sel2 = document.getElementById("reason-select");
+        const reasonVal = sel2.value;
+
+        if (reasonVal === "families") {
+            const cbChecked      = document.getElementById("family-not-found-cb").checked;
+            const familyDesc     = document.getElementById("family-search-input").value.trim();
+            const descForAccess  = reasonData.description_for_access;
+
+            const checkboxPathOk = cbChecked && familyDesc;
+            const descPathOk     = !!descForAccess;
+
+            if (!checkboxPathOk && !descPathOk) {
+                setResult("err",
+                    "For this reason you must either:\n" +
+                    "  \u2022 Check \"The family I am looking for is not found in Content Catalog\" and describe the family, or\n" +
+                    "  \u2022 Fill in the Description for access field."
+                ); return;
+            }
+            if (cbChecked && !familyDesc) {
+                setResult("err", "Please describe the family you are looking for."); return;
+            }
+        } else {
+            if (!reasonData.description_for_access) {
+                setResult("err", "Please fill in the Description for access."); return;
+            }
+        }
+
+        const btn = document.getElementById("submit-btn");
+        btn.disabled = true;
+        btn.textContent = "Submitting…";
+
+        try {
+            const res = await fetch(POWER_AUTOMATE_APPROVAL_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    // The flow re-validates this against Autodesk and takes the
+                    // requester's identity from it, not from requested_by.
+                    access_token:  sessionStorage.getItem("access_token") || "",
+                    project_id:    projectId,
+                    project_name:  projectName,
+                    emails:        emails.join(","),
+                    products:      products,
+                    requested_by:  sessionStorage.getItem("requester_email") || "",
+                    admin_email:   adminEmail,
+                    ...reasonData,
+                }),
+            });
+
+            if (res.ok || res.status === 202) {
+                let reasonSummary = reasonData.reason;
+                if (reasonData.reason === "Other" && reasonData.other_reason) {
+                    reasonSummary += `: ${reasonData.other_reason}`;
+                }
+                if (reasonData.family_not_in_catalog) {
+                    reasonSummary += `\n  Family requested: ${reasonData.family_description}`;
+                }
+
+                setResult("ok",
+                    "✅ Request submitted — pending approval.\n\n"
+                    + `Project: ${projectName}\n`
+                    + `Users:   ${emails.join(", ")}\n`
+                    + `Approver: ${adminEmail}\n`
+                    + `Reason:  ${reasonSummary}\n\n`
+                    + "An approval email has been sent to the project admin and DT@groupgsa.com. "
+                    + "The users will be added once the request is approved."
+                );
+                document.getElementById("emails-input").value = "";
+                document.getElementById("email-validation").innerHTML = "";
+                document.getElementById("admin-email").value = "";
+                document.getElementById("reason-select").value = "";
+                onReasonChange();
+                validateAdminEmail();
+                validateEmails();
+            } else if (res.status === 401 || res.status === 403) {
+                // Autodesk tokens last an hour — a form left open longer fails here.
+                throw new Error("Your sign-in has expired or is not authorised. Sign out, sign in again and resubmit.");
+            } else {
+                const body = await res.json().catch(() => ({}));
+                throw new Error(`Approval flow returned ${res.status}: ${body.message || JSON.stringify(body)}`);
+            }
+        } catch (err) {
+            setResult("err", "Failed to submit request:\n" + err.message);
+        } finally {
+            btn.textContent = "Submit Request";
+            refreshSubmitState();
+        }
+    }
+
+    function setResult(type, msg) {
+        const el = document.getElementById("form-result");
+        const cls = type === "ok" ? "alert-ok" : type === "warn" ? "alert-warn" : "alert-error";
+        el.className = "alert " + cls;
+        el.style.whiteSpace = "pre-line";
+        el.textContent = msg;
+    }
+
+    // ── Init on load ────────────────────────────────────────────────────────────
+    (function init() {
+        const params = new URLSearchParams(window.location.search);
+        const code   = params.get("code");
+        const error  = params.get("error");
+
+        if (error) {
+            showError("Autodesk returned an error: " + error);
+        } else if (code) {
+            exchangeCode(code);
+        }
+        // else: default login view is visible
+    })();
+    </script>
+</body>
+</html>
